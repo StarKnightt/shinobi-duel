@@ -80,5 +80,33 @@
   }, 3000);
 })();
 </script>
+<!-- credits-line: who made it and where the code is. Only on the title and on the victory and defeat screens, never while playing or recording -->
+<style>
+#credits-line { position: fixed; left: max(24px, 3.4vw); bottom: 3vh; z-index: 2147483000; display: flex; gap: 22px; white-space: nowrap; font: 400 15px/1.3 "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif; letter-spacing: .06em; color: #e2d9ca; text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 0 8px rgba(0, 0, 0, .8); opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+#credits-line.on { opacity: 0.85; visibility: visible; transition: opacity .4s; }
+#credits-line a { color: inherit; text-decoration: none; padding: 6px 0 3px; border-bottom: 1px solid transparent; cursor: pointer; pointer-events: auto; }
+#credits-line a:hover, #credits-line a:focus-visible { border-color: currentColor; outline: 0; }
+@media (max-width: 760px) { #credits-line { left: 50%; bottom: 6px; transform: translateX(-50%); } }
+</style>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get("hud") === "0" || q.has("record") || q.has("nostar") || q.has("debug")) return;
+  // true while nobody fights: the title (once it has brushed in), or the victory or defeat screen
+  function calm() {
+    var t = document.querySelector("#title"), k = t && t.querySelector(".keys"), e = document.querySelector("#end");
+    if (!t || document.body.classList.contains("fighting")) return false;
+    return t.classList.contains("hidden") ? !!e && e.classList.contains("show") && e.dataset.kind !== "death" : !!k && +getComputedStyle(k).opacity > 0.5;
+  }
+  var el = document.createElement("div"); el.id = "credits-line";
+  [["made by prasenx", "https://x.com/prasenx"], ["code on github", "https://github.com/StarKnightt/shinobi-duel"]].forEach(function (l) {
+    var a = document.createElement("a"); a.textContent = l[0]; a.href = l[1]; a.target = "_blank"; a.rel = "noopener"; el.appendChild(a);
+  });
+  // a click or Enter on the links stays with them, it never starts the game under them; every other key goes to the game
+  ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "keydown", "keyup"].forEach(function (t) { el.addEventListener(t, function (e) { if (!e.key || e.key === "Enter") e.stopPropagation(); if (t === "click" && e.detail) e.target.blur(); }); });
+  document.body.appendChild(el);
+  setInterval(function () { el.classList.toggle("on", calm()); }, 150);
+})();
+</script>
 </body>
 </html>
